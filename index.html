@@ -137,7 +137,6 @@
       min-height: 100vh;
     }
 
-   
     .header-bar {
       background: var(--header-bg);
       padding: 16px 32px;
@@ -176,14 +175,12 @@
     }
     .header-accent { height: 3px; background: var(--red-accent); }
 
-    
     .content {
       max-width: 1000px;
       margin: 0 auto;
       padding: 28px 32px;
     }
 
-    /*scenario**/
     .scenario-bar {
       display: flex;
       align-items: center;
@@ -219,7 +216,6 @@
     }
     .scenario-pill.active + .scenario-pill { border-left: 1px solid var(--pill-border); }
 
-    /* errorabnner*/
     .error-banner {
       display: none;
       background: var(--warn-bg);
@@ -232,7 +228,6 @@
     }
     .error-banner.visible { display: block; }
 
-    /*kpirow*/
     .metrics-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -272,7 +267,6 @@
       margin-top: 6px;
     }
 
-    /*secondary deal metrics*/
     .deal-metrics-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -302,7 +296,6 @@
       color: var(--text-primary);
     }
 
-    /*allinputs*/
     .inputs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -357,7 +350,6 @@
     .input-unit { font-size: 13px; color: var(--text-muted); margin-left: 6px; min-width: 22px; }
     .input-with-unit { display: flex; align-items: center; }
 
-    /*chartsection*/
     .chart-section {
       background: var(--surface-card);
       border: 1px solid var(--border);
@@ -382,11 +374,9 @@
     .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
     .legend-swatch { width: 12px; height: 12px; border-radius: 2px; }
 
-    /*waterfall*/
     .waterfall-container { position: relative; width: 100%; overflow-x: auto; }
     .waterfall-svg { display: block; width: 100%; }
 
-    /* dbanner*/
     .distress-note {
       display: none;
       font-size: 12px;
@@ -399,7 +389,6 @@
     }
     .distress-note.visible { display: block; }
 
-    /*attrubut table*/
     .attribution-table {
       width: 100%;
       border-collapse: collapse;
@@ -441,7 +430,6 @@
     }
     .val-negative { color: var(--red-accent); }
 
-    /*tooltip */
     .tooltip {
       position: absolute;
       pointer-events: none;
@@ -461,7 +449,6 @@
     .tooltip-value { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .tooltip-pct { color: var(--text-muted); margin-top: 2px; }
 
-    /*responsive*/
     @media (max-width: 720px) {
       .content { padding: 20px 16px; }
       .header-bar { padding: 14px 16px; gap: 12px; flex-wrap: wrap; }
@@ -597,12 +584,10 @@
     bear: { entryEbitda: 50,  entryMultiple: 10, leverage: 60, holdPeriod: 5, exitEbitda: 55,  exitMultiple: 9,  debtPaydown: 25 }
   };
 
-  // ── Raw input reading (before clamping) ──────────────────────
   function getRaw(id) {
     return parseFloat(document.getElementById(id).value);
   }
 
-  // ── Clamped input reading ─────────────────────────────────────
   function getInputs() {
     const raw = {
       entryEbitda:   getRaw('entryEbitda'),
@@ -631,7 +616,6 @@
     });
   }
 
-  // ── Validate raw (unclamped) values ───────────────────────────
   function validateRaw() {
     const errors = [];
     const lev  = getRaw('leverage');
@@ -649,7 +633,6 @@
     return errors;
   }
 
-  // ── Core computation ──────────────────────────────────────────
   function compute(inputs) {
     const entryEV     = inputs.entryEbitda * inputs.entryMultiple;
     const entryDebt   = entryEV * (inputs.leverage / 100);
@@ -660,29 +643,25 @@
     const exitDebt    = entryDebt - debtRepaid;
     const exitEquity  = exitEV - exitDebt;
 
-    // Attribution — these three sum exactly to (exitEquity - entryEquity)
+    // ebitdaEffect + multipleEffect + leverageEffect == exitEquity - entryEquity
     const ebitdaEffect   = (inputs.exitEbitda - inputs.entryEbitda) * inputs.entryMultiple;
     const multipleEffect = inputs.exitEbitda  * (inputs.exitMultiple - inputs.entryMultiple);
     const leverageEffect = debtRepaid;
 
-    // BUG FIX: MOIC is limited-liability — floor at 0 (max loss is 100% of equity)
     const rawMoic = entryEquity > 0 ? exitEquity / entryEquity : 0;
     const moic    = Math.max(0, rawMoic);
 
-    // IRR: -100% for total loss, undefined if entry equity is zero
     const irr = entryEquity > 0 && exitEquity > 0
       ? Math.pow(exitEquity / entryEquity, 1 / inputs.holdPeriod) - 1
       : -1;
 
-    const totalCreation   = exitEquity - entryEquity;
-    const isDistress      = exitEquity <= 0;
+    const totalCreation = exitEquity - entryEquity;
+    const isDistress    = exitEquity <= 0;
 
-    // EBITDA CAGR
     const ebitdaCagr = inputs.entryEbitda > 0 && inputs.holdPeriod > 0
       ? Math.pow(inputs.exitEbitda / inputs.entryEbitda, 1 / inputs.holdPeriod) - 1
       : 0;
 
-    // Leverage ratios (Net Debt / EBITDA)
     const entryDebtEbitda = inputs.entryEbitda > 0 ? entryDebt / inputs.entryEbitda : 0;
     const exitDebtEbitda  = inputs.exitEbitda  > 0 ? exitDebt  / inputs.exitEbitda  : 0;
 
@@ -696,9 +675,7 @@
     };
   }
 
-  // ── Formatting ────────────────────────────────────────────────
   function fmt(n) {
-    // Returns e.g. "200M", "1.5B", "-300M" — used internally, dollar sign added by callers
     const abs = Math.abs(n);
     const sign = n < 0 ? '-' : '';
     if (abs >= 1000) return sign + (abs / 1000).toFixed(1) + 'B';
@@ -706,7 +683,6 @@
     return sign + (Math.round(abs * 10) / 10).toFixed(abs % 1 === 0 ? 0 : 1) + 'M';
   }
 
-  // BUG FIX: always put $ before the number, never "$-300M"
   function fmtDollar(n) {
     const abs = Math.abs(n);
     const neg = n < 0;
@@ -729,7 +705,6 @@
     return (r1 === r2 ? n.toFixed(1) : n.toFixed(2)) + 'x';
   }
 
-  // BUG FIX: metric card large-number display — correct M/B unit, no "$-" issue
   function fmtMetricParts(n) {
     const neg = n < 0;
     const abs = Math.abs(n);
@@ -739,7 +714,6 @@
     return { neg, num, unit };
   }
 
-  // BUG FIX: Y-axis labels formatted with units
   function fmtAxis(n) {
     const abs = Math.abs(n);
     const sign = n < 0 ? '-' : '';
@@ -747,7 +721,6 @@
     return sign + '$' + Math.round(abs) + 'M';
   }
 
-  // ── Render: KPI tiles ─────────────────────────────────────────
   function renderMetrics(r) {
     const irrColor  = r.irr >= 0  ? 'var(--good)' : 'var(--series-negative)';
     const moicColor = r.moic >= 2 ? 'var(--good)' : 'var(--text-primary)';
@@ -816,7 +789,6 @@
     `;
   }
 
-  // ── Render: waterfall ─────────────────────────────────────────
   function renderWaterfall(r) {
     const container = document.getElementById('waterfallContainer');
     const tooltip   = document.getElementById('tooltip');
@@ -834,7 +806,6 @@
       { label: 'Exit\nEquity',       value: r.exitEquity,     type: 'total',    cumStart: 0,  cumEnd: r.exitEquity }
     ];
 
-    // Y range — include all bar endpoints and 0
     const allPts = bars.flatMap(b => [b.cumStart, b.cumEnd, 0]);
     const dataMin = Math.min(...allPts);
     const dataMax = Math.max(...allPts);
@@ -869,19 +840,16 @@
 
     let svg = `<svg class="waterfall-svg" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
 
-    // Grid lines with proper axis labels
     for (let v = yMin; v <= yMax + interval * 0.01; v += interval) {
       const y = ys(v);
       svg += `<line x1="${pl}" y1="${y}" x2="${svgW-pr}" y2="${y}" stroke="var(--row-divider)" stroke-width="1"/>`;
       svg += `<text x="${pl-8}" y="${y+4}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="system-ui,sans-serif">${fmtAxis(v)}</text>`;
     }
 
-    // Zero line (only if axis doesn't start at 0 or we're in negative territory)
     if (yMin < 0) {
       svg += `<line x1="${pl}" y1="${ys(0)}" x2="${svgW-pr}" y2="${ys(0)}" stroke="var(--connector)" stroke-width="1.5"/>`;
     }
 
-    // MOIC reference lines (2x, 3x)
     [{mult:2,label:'2x'},{mult:3,label:'3x'}].forEach(({mult,label}) => {
       const v = r.entryEquity * mult;
       if (v > yMin && v < yMax) {
@@ -892,7 +860,6 @@
       }
     });
 
-    // Bars
     bars.forEach((bar, i) => {
       const cx = pl + groupW * i + groupW / 2;
       const x  = cx - barW / 2;
@@ -904,7 +871,6 @@
         const h   = Math.max(Math.abs(y1 - y0), 2);
         const fill = (bar.value <= 0 && i > 0) ? 'var(--series-negative)' : cMap.total;
         svg += `<rect x="${x}" y="${top}" width="${barW}" height="${h}" rx="3" fill="${fill}" class="bar" data-idx="${i}" style="cursor:pointer"/>`;
-        // Label: above bar for positive, below for negative
         const labelY = bar.value >= 0 ? top - 10 : top + h + 18;
         svg += `<text x="${cx}" y="${labelY}" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="600" font-family="system-ui,sans-serif">${fmtDollar(bar.value)}</text>`;
       } else {
@@ -914,24 +880,20 @@
         const h   = Math.max(Math.abs(y1 - y0), 2);
         const fill = bar.value < 0 ? 'var(--series-negative)' : cMap[bar.type];
         svg += `<rect x="${x}" y="${top}" width="${barW}" height="${h}" rx="3" fill="${fill}" class="bar" data-idx="${i}" style="cursor:pointer"/>`;
-        // Label above bar for positive change, below for negative
         const prefix  = bar.value >= 0 ? '+' : '';
         const labelY  = bar.value >= 0 ? top - 10 : top + h + 18;
         svg += `<text x="${cx}" y="${labelY}" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="600" font-family="system-ui,sans-serif">${prefix}${fmtDollar(bar.value)}</text>`;
-        // Connector from previous bar's end level
         if (i > 0) {
           const prevR = pl + groupW*(i-1) + groupW/2 + barW/2;
           svg += `<line x1="${prevR}" y1="${y0}" x2="${x}" y2="${y0}" stroke="var(--connector)" stroke-width="1" stroke-dasharray="4,3"/>`;
         }
       }
 
-      // Connector from last bridge bar to Exit Equity bar
       if (i === bars.length - 2) {
         const nextL = pl + groupW*(i+1) + groupW/2 - barW/2;
         svg += `<line x1="${cx+barW/2}" y1="${ys(bar.cumEnd)}" x2="${nextL}" y2="${ys(bar.cumEnd)}" stroke="var(--connector)" stroke-width="1" stroke-dasharray="4,3"/>`;
       }
 
-      // X-axis labels
       bar.label.split('\n').forEach((line, li) => {
         svg += `<text x="${cx}" y="${svgH-pb+20+li*15}" text-anchor="middle" fill="var(--text-secondary)" font-size="13" font-family="system-ui,sans-serif">${line}</text>`;
       });
@@ -942,7 +904,6 @@
     if (old) old.remove();
     container.insertAdjacentHTML('afterbegin', svg);
 
-    // Tooltip handlers
     container.querySelectorAll('.bar').forEach(el => {
       el.addEventListener('pointerenter', () => {
         const idx = parseInt(el.dataset.idx);
@@ -980,24 +941,19 @@
     });
   }
 
-  // ── Render: attribution table ─────────────────────────────────
   function renderTable(r) {
-    const table    = document.getElementById('attributionTable');
-    const note     = document.getElementById('distressNote');
-    const tc       = r.totalCreation;
-    const isLoss   = r.isDistress;
+    const table  = document.getElementById('attributionTable');
+    const note   = document.getElementById('distressNote');
+    const tc     = r.totalCreation;
+    const isLoss = r.isDistress;
 
     note.classList.toggle('visible', isLoss);
 
-    // % column header changes in distress mode
     const pctHeader = isLoss ? '% of Destruction' : '% of Total';
 
     function pct(v) {
       if (tc === 0) return '—';
-      const p = (v / tc * 100).toFixed(1);
-      // In distress, both numerator and denominator are negative → result is positive, which is correct
-      // but add explicit note via color
-      return p + '%';
+      return (v / tc * 100).toFixed(1) + '%';
     }
 
     function moicC(v) {
@@ -1049,7 +1005,6 @@
     `;
   }
 
-  // ── Main update ───────────────────────────────────────────────
   function update() {
     const errors = validateRaw();
     const banner = document.getElementById('errorBanner');
@@ -1067,7 +1022,6 @@
     renderTable(r);
   }
 
-  // ── Event wiring ──────────────────────────────────────────────
   document.querySelectorAll('.scenario-pill').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.scenario-pill').forEach(b => b.classList.remove('active'));
@@ -1084,7 +1038,6 @@
     });
   });
 
-  // ── Init ─────────────────────────────────────────────────────
   setInputs(scenarios.base);
   update();
 </script>
