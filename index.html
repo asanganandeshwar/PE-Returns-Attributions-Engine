@@ -137,7 +137,7 @@
       min-height: 100vh;
     }
 
-    /* ── Header ── */
+   
     .header-bar {
       background: var(--header-bg);
       padding: 16px 32px;
@@ -176,14 +176,14 @@
     }
     .header-accent { height: 3px; background: var(--red-accent); }
 
-    /* ── Layout ── */
+    
     .content {
       max-width: 1000px;
       margin: 0 auto;
       padding: 28px 32px;
     }
 
-    /* ── Scenario pills ── */
+    /*scenario**/
     .scenario-bar {
       display: flex;
       align-items: center;
@@ -219,7 +219,7 @@
     }
     .scenario-pill.active + .scenario-pill { border-left: 1px solid var(--pill-border); }
 
-    /* ── Error banner ── */
+    /* errorabnner*/
     .error-banner {
       display: none;
       background: var(--warn-bg);
@@ -232,7 +232,7 @@
     }
     .error-banner.visible { display: block; }
 
-    /* ── KPI row ── */
+    /*kpirow*/
     .metrics-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -272,7 +272,7 @@
       margin-top: 6px;
     }
 
-    /* ── Secondary deal metrics ── */
+    /*secondary deal metrics*/
     .deal-metrics-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -302,7 +302,7 @@
       color: var(--text-primary);
     }
 
-    /* ── Inputs ── */
+    /*allinputs*/
     .inputs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -357,7 +357,7 @@
     .input-unit { font-size: 13px; color: var(--text-muted); margin-left: 6px; min-width: 22px; }
     .input-with-unit { display: flex; align-items: center; }
 
-    /* ── Chart sections ── */
+    /*chartsection*/
     .chart-section {
       background: var(--surface-card);
       border: 1px solid var(--border);
@@ -382,11 +382,11 @@
     .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
     .legend-swatch { width: 12px; height: 12px; border-radius: 2px; }
 
-    /* ── Waterfall ── */
+    /*waterfall*/
     .waterfall-container { position: relative; width: 100%; overflow-x: auto; }
     .waterfall-svg { display: block; width: 100%; }
 
-    /* ── Distress banner ── */
+    /* dbanner*/
     .distress-note {
       display: none;
       font-size: 12px;
@@ -399,7 +399,7 @@
     }
     .distress-note.visible { display: block; }
 
-    /* ── Attribution table ── */
+    /*attrubut table*/
     .attribution-table {
       width: 100%;
       border-collapse: collapse;
@@ -441,7 +441,7 @@
     }
     .val-negative { color: var(--red-accent); }
 
-    /* ── Tooltip ── */
+    /*tooltip */
     .tooltip {
       position: absolute;
       pointer-events: none;
@@ -461,7 +461,7 @@
     .tooltip-value { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .tooltip-pct { color: var(--text-muted); margin-top: 2px; }
 
-    /* ── Responsive ── */
+    /*responsive*/
     @media (max-width: 720px) {
       .content { padding: 20px 16px; }
       .header-bar { padding: 14px 16px; gap: 12px; flex-wrap: wrap; }
